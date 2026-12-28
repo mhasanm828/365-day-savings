@@ -1,4 +1,4 @@
-<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>৩৬৫ দিনের সঞ্চয়</title>
+<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>৩৬৫ দিনের সঞ্চয়</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#065f46"><link rel="apple-touch-icon" href="icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:'Hind Siliguri',system-ui,sans-serif;background:#eef4f0;color:#14261c}
@@ -141,4 +141,4 @@ function undoPay(){delete S.people[cur][sel];save();dlg.close();render()}
 function exportData(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='365-savings-backup.json';a.click()}
 function importData(e){e.target.files[0].text().then(t=>{S=JSON.parse(t);save();render();alert('ব্যাকআপ ফেরত এসেছে ✅')})}
 showLock();
-</script></body></html>
+</script><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js")</script></body></html>
