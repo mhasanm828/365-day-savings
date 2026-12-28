@@ -74,9 +74,9 @@ dialog label{display:block;margin:14px 0 5px;font-weight:600}dialog input,dialog
 
 <script>
 const START=new Date(2026,11,30),TOTAL=66795,bn=n=>Number(n).toLocaleString('bn-BD');
-let S=JSON.parse(localStorage.getItem('sav365')||'null')||{names:['হাসান','দ্বিতীয় জন'],people:[{},{}]};
-if(S.entries){S={names:[S.name||'হাসান','দ্বিতীয় জন'],people:[S.entries,{}]}}
-let cur=0,sel=null,newPinMode=false;
+let S=JSON.parse(localStorage.getItem('sav365')||'null')||{names:['মোঃ হাসান মাহমুদ','সাদিয়া আক্তার ইমা'],people:[{},{}]};
+if(S.entries){S={names:[S.name||'মোঃ হাসান মাহমুদ','সাদিয়া আক্তার ইমা'],people:[S.entries,{}]}}
+S.names=['মোঃ হাসান মাহমুদ','সাদিয়া আক্তার ইমা'];let cur=0,sel=null,newPinMode=false;
 const save=()=>localStorage.setItem('sav365',JSON.stringify(S));
 const dayDate=n=>{let d=new Date(START);d.setDate(d.getDate()+n-1);return d};
 const todayN=()=>{let t=new Date();t.setHours(0,0,0,0);return Math.floor((t-START)/864e5)+1};
