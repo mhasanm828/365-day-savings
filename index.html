@@ -58,8 +58,7 @@ dialog label{display:block;margin:14px 0 5px;font-weight:600}dialog input,dialog
 </div>
 
 <div class="tabs"><button class="tab" id="t0" onclick="setCur(0)"></button><button class="tab" id="t1" onclick="setCur(1)"></button></div>
-<div class="tools"><input id="name" placeholder="নাম লিখো"><button class="btn btn2" onclick="saveName()">নাম সেভ</button>
-<select id="filter" onchange="render()"><option value="all">সব দিন</option><option value="due">বাকি</option><option value="missed">⚠️ মিস হয়েছে</option><option value="paid">জমা হয়েছে</option></select></div>
+<div class="tools"><select id="filter" onchange="render()"><option value="all">সব দিন</option><option value="due">বাকি</option><option value="missed">⚠️ মিস হয়েছে</option><option value="paid">জমা হয়েছে</option></select></div>
 <button class="btn bulk" id="bulkBtn" onclick="openBulk()"></button>
 <div class="missbox" id="missBox"></div>
 <div class="tools"><button class="btn btn2" onclick="exportData()">⬇ ব্যাকআপ</button>
@@ -101,7 +100,7 @@ function changePin(){newPinMode=true;showLock()}
 pin.addEventListener('keydown',e=>{if(e.key==='Enter')unlock()});
 function setCur(i){cur=i;render()}
 function render(){t0.textContent=S.names[0];t1.textContent=S.names[1];
-t0.classList.toggle('on',cur==0);t1.classList.toggle('on',cur==1);name.value=S.names[cur];
+t0.classList.toggle('on',cur==0);t1.classList.toggle('on',cur==1);
 let p=S.people[cur],paid=Object.keys(p).length,saved=Object.keys(p).reduce((a,k)=>a+ +k,0),tn=todayN();
 document.getElementById('saved').innerHTML='৳'+bn(saved)+' <small>/ ৳৬৬,৭৯৫</small>';
 pct.textContent=bn(Math.round(saved/TOTAL*100))+'% সম্পন্ন';
