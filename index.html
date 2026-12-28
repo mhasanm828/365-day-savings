@@ -60,6 +60,7 @@ dialog label{display:block;margin:14px 0 5px;font-weight:600}dialog input,dialog
 <div class="tools"><select id="filter" onchange="render()"><option value="all">সব দিন</option><option value="due">বাকি</option><option value="missed">⚠️ মিস হয়েছে</option><option value="paid">জমা হয়েছে</option></select></div>
 <div class="missbox" id="missBox"></div>
 <div class="tools"><button class="btn btn2" onclick="exportData()">⬇ ব্যাকআপ</button>
+<button class="btn btn2" onclick="shareBackup()">☁️ Google Drive-এ backup</button>
 <label class="btn btn2">⬆ ব্যাকআপ ফেরত<input type="file" accept=".json" hidden onchange="importData(event)"></label>
 <button class="btn btn2" onclick="changePin()">🔑 PIN বদলাও</button>
 <button class="btn btn2" onclick="lockNow()">🔒 লক করো</button></div>
@@ -144,13 +145,17 @@ let btns='';
 S.people.forEach((pp,i)=>{let miss=[];for(let n=a;n<=b;n++)if(!pp[n])miss.push(n);
 html+=`<div class="missbox ${miss.length?'':'ok'}" style="margin:8px 0"><b>${S.names[i]}</b> — জমা ${bn(7-miss.length)}/৭ দিন${miss.length?` • বাকি দিন ${miss.map(bn).join(', ')} (মোট ৳${bn(miss.reduce((x,n)=>x+n,0))})`:' ✅ সব হয়েছে'}</div>`;
 if(miss.length)btns+=`<button class="btn" onclick="markWeek(${i})">${S.names[i]}-এর বাকি ${bn(miss.length)} দিন জমা করো</button>`});
-weekBody.innerHTML=html;weekBtns.innerHTML=btns;weekDlg.showModal()}
+weekBody.innerHTML=html+'<p style="font-size:13px;color:#64748b;margin:10px 0 0">☁️ সপ্তাহ শেষে ব্যাকআপটা Google Drive-এ save করে রেখো।</p>';weekBtns.innerHTML=btns;weekDlg.showModal()}
 function markWeek(i){let a=(weekSel-1)*7+1,b=weekSel*7,at=new Date().toLocaleDateString('bn-BD');
 for(let n=a;n<=b;n++)if(!S.people[i][n])S.people[i][n]={method:weekMethod.value,note:'সাপ্তাহিক হিসাব',at};
 save();render();weekDlg.close();checkWeeklyRefresh()}
 function checkWeeklyRefresh(){let a=(weekSel-1)*7+1,b=weekSel*7;
 if(S.people.every(pp=>{for(let n=a;n<=b;n++)if(!pp[n])return false;return true}))ackWeek();else checkWeekly()}
 function ackWeek(){localStorage.setItem('sav365weekAck',weekSel);weekDlg.close()}
+async function shareBackup(){let blob=new Blob([JSON.stringify(S)],{type:'application/json'});
+let file=new File([blob],'365-savings-backup.json',{type:'application/json'});
+if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'৩৬৫ দিনের সঞ্চয় backup',text:'Google Drive-এ save করে রাখো'});return}catch(e){if(e.name=='AbortError')return}}
+exportData();alert('ব্যাকআপ file download হয়েছে — এটা Google Drive-এ upload করে রেখো ☁️')}
 function exportData(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='365-savings-backup.json';a.click()}
 function importData(e){e.target.files[0].text().then(t=>{S=JSON.parse(t);save();render();alert('ব্যাকআপ ফেরত এসেছে ✅')})}
 showLock();
