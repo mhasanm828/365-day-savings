@@ -59,6 +59,10 @@ dialog label{display:block;margin:14px 0 5px;font-weight:600}dialog input,dialog
 <div class="tabs"><button class="tab" id="t0" onclick="setCur(0)"></button><button class="tab" id="t1" onclick="setCur(1)"></button></div>
 <div class="tools"><select id="filter" onchange="render()"><option value="all">সব দিন</option><option value="due">বাকি</option><option value="missed">⚠️ মিস হয়েছে</option><option value="paid">জমা হয়েছে</option></select></div>
 <div class="missbox" id="missBox"></div>
+<div class="missbox ok" id="driveBox" style="background:#eff6ff;border-color:#93c5fd;color:#1e3a8a">☁️ Google Drive auto backup: <span id="driveStatus">চেক হচ্ছে…</span>
+<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="driveBtn" onclick="driveConnect()">Google দিয়ে login করো</button>
+<button class="btn btn2 hidden" id="driveSyncBtn" onclick="driveSyncNow()">এখনই sync করো</button>
+<button class="btn btn2 hidden" id="driveOutBtn" onclick="driveDisconnect()">Drive থেকে logout</button></div></div>
 <div class="tools"><button class="btn btn2" onclick="exportData()">⬇ ব্যাকআপ</button>
 <button class="btn btn2" onclick="shareBackup()">☁️ Google Drive-এ backup</button>
 <label class="btn btn2">⬆ ব্যাকআপ ফেরত<input type="file" accept=".json" hidden onchange="importData(event)"></label>
@@ -82,12 +86,14 @@ dialog label{display:block;margin:14px 0 5px;font-weight:600}dialog input,dialog
 <div class="row"><button class="btn" onclick="ackWeek()">✅ ঠিক আছে, বুঝেছি</button>
 <button class="btn btn2" onclick="weekDlg.close()">পরে দেখবো</button></div></dialog>
 
+<script src="config.js"></script>
+<script src="https://accounts.google.com/gsi/client" async defer onload="gisReady()"></script>
 <script>
 const START=new Date(2026,11,30),TOTAL=66795,bn=n=>Number(n).toLocaleString('bn-BD');
 let S=JSON.parse(localStorage.getItem('sav365')||'null')||{names:['মোঃ হাসান মাহমুদ','সাদিয়া আক্তার ইমা'],people:[{},{}]};
 if(S.entries){S={names:[S.name||'মোঃ হাসান মাহমুদ','সাদিয়া আক্তার ইমা'],people:[S.entries,{}]}}
 S.names=['মোঃ হাসান মাহমুদ','সাদিয়া আক্তার ইমা'];let cur=0,sel=null,weekSel=null,newPinMode=false;
-const save=()=>localStorage.setItem('sav365',JSON.stringify(S));
+const save=()=>{S.updatedAt=new Date().toISOString();localStorage.setItem('sav365',JSON.stringify(S));scheduleDriveSync()};
 const dayDate=n=>{let d=new Date(START);d.setDate(d.getDate()+n-1);return d};
 const todayN=()=>{let t=new Date();t.setHours(0,0,0,0);return Math.floor((t-START)/864e5)+1};
 async function hashPin(p){let b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('sav365:'+p));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
@@ -100,7 +106,7 @@ if(p.length<4){lockErr.textContent='কমপক্ষে ৪ সংখ্যা
 let h=await hashPin(p),stored=localStorage.getItem('sav365pin');
 if(newPinMode||!stored){localStorage.setItem('sav365pin',h);newPinMode=false;openApp();return}
 if(h===stored)openApp();else lockErr.textContent='ভুল PIN, আবার চেষ্টা করো'}
-function openApp(){lock.classList.add('hidden');app.classList.remove('hidden');render();checkWeekly()}
+function openApp(){lock.classList.add('hidden');app.classList.remove('hidden');render();checkWeekly();driveAuto()}
 function lockNow(){showLock()}
 function changePin(){newPinMode=true;showLock()}
 pin.addEventListener('keydown',e=>{if(e.key==='Enter')unlock()});
@@ -158,5 +164,55 @@ if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.s
 exportData();alert('ব্যাকআপ file download হয়েছে — এটা Google Drive-এ upload করে রেখো ☁️')}
 function exportData(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='365-savings-backup.json';a.click()}
 function importData(e){e.target.files[0].text().then(t=>{S=JSON.parse(t);save();render();alert('ব্যাকআপ ফেরত এসেছে ✅')})}
+
+/* ===== Google Drive auto backup (appDataFolder) ===== */
+const DRIVE_FILE='365-savings.json';
+let driveToken=null,driveClient=null,driveTimer=null,driveBusy=false;
+const driveConfigured=()=>!!(window.SAV365_GOOGLE_CLIENT_ID||'').trim();
+function driveStatus(t){let el=document.getElementById('driveStatus');if(el)el.textContent=t;
+let on=!!driveToken;driveBtn.classList.toggle('hidden',on);driveSyncBtn.classList.toggle('hidden',!on);driveOutBtn.classList.toggle('hidden',!on)}
+function gisReady(){if(!driveConfigured()){driveStatus('setup বাকি — Client ID বসালেই চালু হবে');return}
+driveClient=google.accounts.oauth2.initTokenClient({client_id:window.SAV365_GOOGLE_CLIENT_ID.trim(),
+scope:'https://www.googleapis.com/auth/drive.appdata',
+callback:r=>{if(r&&r.access_token){driveToken=r.access_token;localStorage.setItem('sav365drive','1');driveLoginSync()}else driveStatus('login হয়নি, আবার চেষ্টা করো')},
+error_callback:()=>driveStatus('login হয়নি — আবার চেষ্টা করো')});
+driveStatus(localStorage.getItem('sav365drive')?'আগে login করা ছিল, reconnect হচ্ছে…':'বন্ধ আছে — login করলেই প্রতিটা পরিবর্তন নিজে নিজে Drive-এ save হবে')}
+function driveConnect(){if(!driveConfigured()){alert('Auto backup চালু করতে একবার Google Client ID বসাতে হবে।\n\nHasan-কে বলো, সে setup করে দেবে — তারপর শুধু login করলেই হবে।');return}
+if(!driveClient){alert('Google login লোড হচ্ছে, একটু পরে আবার চাপো');return}
+driveClient.requestAccessToken({prompt:'consent'})}
+function driveAuto(){if(driveConfigured()&&driveClient&&localStorage.getItem('sav365drive')&&!driveToken)
+try{driveClient.requestAccessToken({prompt:''})}catch(e){}}
+function driveDisconnect(){if(driveToken&&window.google)google.accounts.oauth2.revoke(driveToken,()=>{});
+driveToken=null;localStorage.removeItem('sav365drive');driveStatus('বন্ধ আছে — login করলেই auto backup চালু হবে')}
+async function driveApi(url,opt={}){opt.headers={...(opt.headers||{}),Authorization:'Bearer '+driveToken};
+let r=await fetch(url,opt);if(r.status==401){driveToken=null;driveStatus('login-এর মেয়াদ শেষ — আবার login করো')}return r}
+async function driveFind(){let q=encodeURIComponent(`name='${DRIVE_FILE}'`);
+let r=await driveApi(`https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=${q}&fields=files(id,modifiedTime)`);
+if(!r.ok)throw new Error('list '+r.status);let j=await r.json();return (j.files||[])[0]||null}
+async function driveUpload(){let body=JSON.stringify({app:'sav365',version:1,updatedAt:S.updatedAt||new Date().toISOString(),state:S});
+let f=await driveFind();
+if(f){let r=await driveApi(`https://www.googleapis.com/upload/drive/v3/files/${f.id}?uploadType=media`,
+{method:'PATCH',headers:{'Content-Type':'application/json'},body});if(!r.ok)throw new Error('upload '+r.status)}
+else{let bd='sav365'+Date.now();
+let mp=`--${bd}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify({name:DRIVE_FILE,parents:['appDataFolder']})}\r\n--${bd}\r\nContent-Type: application/json\r\n\r\n${body}\r\n--${bd}--`;
+let r=await driveApi('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart',
+{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+bd},body:mp});
+if(!r.ok)throw new Error('create '+r.status)}
+driveStatus('চালু ✅ শেষ save: '+new Date().toLocaleTimeString('bn-BD'))}
+function scheduleDriveSync(){if(!driveToken)return;clearTimeout(driveTimer);
+driveTimer=setTimeout(()=>driveSyncNow(true),1500)}
+async function driveSyncNow(quiet){if(!driveToken||driveBusy)return;driveBusy=true;
+try{await driveUpload()}catch(e){if(driveToken)driveStatus('save হয়নি — internet চেক করে আবার sync করো')}
+driveBusy=false}
+async function driveLoginSync(){driveStatus('Drive থেকে হিসাব মিলিয়ে দেখছি…');
+try{let f=await driveFind();
+if(f){let r=await driveApi(`https://www.googleapis.com/drive/v3/files/${f.id}?alt=media`);
+if(r.ok){let remote=await r.json(),rs=remote.state||remote;
+if(rs&&rs.people){let changed=false;
+rs.people.forEach((rp,i)=>{Object.keys(rp||{}).forEach(k=>{if(!S.people[i][k]){S.people[i][k]=rp[k];changed=true}})});
+if(changed){localStorage.setItem('sav365',JSON.stringify(S));render();
+alert('☁️ Google Drive থেকে আগের হিসাব ফেরত এসেছে ✅')}}}}
+await driveUpload()}catch(e){driveStatus('Drive-এ সমস্যা — আবার sync চাপো')}}
 showLock();
+setTimeout(()=>{if(!driveClient)driveStatus(driveConfigured()?'Google login লোড হয়নি — internet চেক করো':'setup বাকি — Client ID বসালেই চালু হবে')},4000);
 </script><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js")</script></body></html>
