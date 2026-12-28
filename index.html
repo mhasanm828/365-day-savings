@@ -1,40 +1,125 @@
 <!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>৩৬৫ দিনের সঞ্চয়</title>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
-<style>*{box-sizing:border-box}body{margin:0;font-family:'Hind Siliguri',sans-serif;background:#f3f7f4;color:#123}header{background:linear-gradient(135deg,#065f46,#059669);color:#fff;padding:22px 16px;text-align:center}h1{margin:0;font-size:30px}.sub{opacity:.9}.wrap{max-width:900px;margin:auto;padding:14px}.tabs{display:flex;gap:8px;margin:12px 0}.tab{flex:1;padding:12px;border:2px solid #059669;border-radius:12px;background:#fff;font:inherit;font-weight:700;cursor:pointer}.tab.on{background:#059669;color:#fff}.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}@media(min-width:700px){.stats{grid-template-columns:repeat(4,1fr)}}.card{background:#fff;border-radius:14px;padding:14px;box-shadow:0 2px 8px #0001;text-align:center}.card b{font-size:24px;color:#065f46;display:block}.bar{height:14px;background:#d1fae5;border-radius:99px;overflow:hidden;margin:14px 0}.bar i{display:block;height:100%;background:#059669;width:0;transition:.3s}.row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}button,input,select{font:inherit} .btn{padding:10px 14px;border:0;border-radius:10px;background:#065f46;color:#fff;cursor:pointer}.btn2{background:#e5e7eb;color:#111}input,select{padding:10px;border:1px solid #ccc;border-radius:10px}.day{background:#fff;border-radius:12px;padding:12px;margin:8px 0;display:flex;justify-content:space-between;gap:10px;align-items:center;box-shadow:0 1px 4px #0001}.day.paid{border-left:6px solid #059669;background:#ecfdf5}.day.today{outline:2px solid #f59e0b}.amt{font-weight:700;font-size:20px}.muted{color:#666;font-size:14px}.month{margin:20px 0 6px;font-size:20px;font-weight:700;color:#065f46}dialog{border:0;border-radius:16px;padding:20px;width:min(92vw,420px)}dialog label{display:block;margin:12px 0 4px;font-weight:600}dialog input,dialog select{width:100%}</style></head>
-<body><header><h1>💰 ৩৬৫ দিনের সঞ্চয়</h1><div class="sub">৩০ ডিসেম্বর ২০২৬ থেকে শুরু • দিন ১ = ১ টাকা … দিন ৩৬৫ = ৩৬৫ টাকা • মোট ৬৬,৭৯৫ টাকা</div></header>
-<div class="wrap">
-<div class="tabs"><button class="tab" id="t0"></button><button class="tab" id="t1"></button></div>
-<div class="row"><input id="name" placeholder="নাম বদলাও" style="flex:1"><button class="btn" onclick="saveName()">নাম সেভ</button></div>
-<div class="stats"><div class="card">মোট জমা<b id="saved">০</b></div><div class="card">আজকের টাকা<b id="todayAmt">-</b></div><div class="card">বাকি দিন<b id="left">-</b></div><div class="card">অগ্রগতি<b id="pct">০%</b></div></div>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:'Hind Siliguri',system-ui,sans-serif;background:#eef4f0;color:#14261c}
+.wrap{max-width:640px;margin:auto;padding:16px 14px 40px}
+.hero{background:linear-gradient(135deg,#064e3b,#059669);color:#fff;border-radius:20px;padding:20px;box-shadow:0 10px 24px #065f4633}
+.hero h1{margin:0;font-size:26px}.hero p{margin:4px 0 14px;opacity:.92;font-size:14px}
+.total{font-size:36px;font-weight:700;line-height:1.1}.total small{font-size:15px;font-weight:500;opacity:.9}
+.bar{height:10px;background:#ffffff33;border-radius:99px;overflow:hidden;margin:12px 0 6px}.bar i{display:block;height:100%;background:#fbbf24;width:0;transition:.3s}
+.hero .meta{display:flex;justify-content:space-between;font-size:14px;opacity:.95}
+.tabs{display:flex;background:#fff;border-radius:14px;padding:5px;margin:14px 0 10px;box-shadow:0 2px 8px #0001}
+.tab{flex:1;padding:11px;border:0;border-radius:10px;background:transparent;font:inherit;font-weight:700;cursor:pointer;color:#466}
+.tab.on{background:#059669;color:#fff}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.tools input{flex:1;min-width:130px}
+input,select{font:inherit;padding:10px 12px;border:1px solid #cbd5d1;border-radius:11px;background:#fff}
+.btn{font:inherit;padding:10px 14px;border:0;border-radius:11px;background:#065f46;color:#fff;cursor:pointer;font-weight:600}
+.btn2{background:#fff;color:#14532d;border:1px solid #cbd5d1}
+.month{margin:22px 2px 8px;font-weight:700;color:#065f46;font-size:17px}
+.day{background:#fff;border-radius:14px;padding:12px 14px;margin:7px 0;display:flex;align-items:center;gap:12px;box-shadow:0 1px 4px #0001}
+.day.paid{background:#ecfdf5}.day.today{outline:2px solid #f59e0b}
+.num{width:44px;height:44px;flex:none;border-radius:12px;background:#d1fae5;color:#065f46;display:grid;place-items:center;font-weight:700}
+.day.paid .num{background:#059669;color:#fff}
+.info{flex:1;min-width:0}.info b{font-size:16px}.muted{color:#64748b;font-size:13px}
+.amt{font-weight:700;font-size:18px;white-space:nowrap}
+.pay{flex:none;padding:8px 12px}
+dialog{border:0;border-radius:18px;padding:22px;width:min(92vw,420px)}dialog::backdrop{background:#0008}
+dialog label{display:block;margin:14px 0 5px;font-weight:600}dialog input,dialog select{width:100%}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+#lock{position:fixed;inset:0;background:linear-gradient(160deg,#064e3b,#022c22);color:#fff;display:grid;place-items:center;z-index:10;padding:20px}
+.lockbox{text-align:center;max-width:340px;width:100%}
+.lockbox h2{margin:8px 0 4px}.lockbox p{opacity:.85;font-size:14px}
+.pin{font-size:28px;letter-spacing:12px;text-align:center;width:100%;padding:14px;border-radius:14px;border:0;margin:16px 0}
+.lockbox .btn{width:100%;padding:14px;background:#fbbf24;color:#422006;font-size:17px}
+.err{color:#fca5a5;min-height:22px;font-size:14px}
+.hidden{display:none!important}
+</style></head><body>
+<div id="lock"><div class="lockbox">
+<div style="font-size:52px">🔐</div><h2>৩৬৫ দিনের সঞ্চয়</h2>
+<p id="lockMsg"></p>
+<input class="pin" id="pin" type="password" inputmode="numeric" maxlength="8" placeholder="••••" autocomplete="off">
+<div class="err" id="lockErr"></div>
+<button class="btn" id="lockBtn" onclick="unlock()"></button>
+<p style="font-size:12px;opacity:.7">এটা শুধু এই ফোনের privacy lock — সার্ভার security নয়। PIN ভুলে গেলে ব্যাকআপ ফাইল থেকে ফেরত আনতে হবে।</p>
+</div></div>
+
+<div class="wrap hidden" id="app">
+<div class="hero">
+<h1>💰 ৩৬৫ দিনের সঞ্চয়</h1>
+<p>৩০ ডিসেম্বর ২০২৬ থেকে শুরু • দিন ১ = ১ টাকা … দিন ৩৬৫ = ৩৬৫ টাকা</p>
+<div class="total" id="saved">৳০</div>
 <div class="bar"><i id="bar"></i></div>
-<div class="row"><button class="btn" onclick="exportData()">⬇ ব্যাকআপ ডাউনলোড</button><label class="btn btn2">⬆ ব্যাকআপ ফেরত<input type="file" accept=".json" hidden onchange="importData(event)"></label><select id="filter" onchange="render()"><option value="all">সব দিন</option><option value="due">বাকি</option><option value="paid">জমা হয়েছে</option></select></div>
-<div id="list"></div></div>
-<dialog id="dlg"><h3 id="dlgTitle"></h3>
-<label>কিসের মাধ্যমে / কোথায় দিলে?</label><select id="method"><option>নগদ (ক্যাশ)</option><option>bKash</option><option>Nagad</option><option>Rocket</option><option>ব্যাংক</option><option>অন্যান্য</option></select>
+<div class="meta"><span id="pct">০%</span><span>লক্ষ্য ৳৬৬,৭৯৫</span></div>
+<div class="meta" style="margin-top:8px"><span id="todayAmt"></span><span id="left"></span></div>
+</div>
+
+<div class="tabs"><button class="tab" id="t0" onclick="setCur(0)"></button><button class="tab" id="t1" onclick="setCur(1)"></button></div>
+<div class="tools"><input id="name" placeholder="নাম লিখো"><button class="btn btn2" onclick="saveName()">নাম সেভ</button>
+<select id="filter" onchange="render()"><option value="all">সব দিন</option><option value="due">বাকি</option><option value="paid">জমা হয়েছে</option></select></div>
+<div class="tools"><button class="btn btn2" onclick="exportData()">⬇ ব্যাকআপ</button>
+<label class="btn btn2">⬆ ব্যাকআপ ফেরত<input type="file" accept=".json" hidden onchange="importData(event)"></label>
+<button class="btn btn2" onclick="changePin()">🔑 PIN বদলাও</button>
+<button class="btn btn2" onclick="lockNow()">🔒 লক করো</button></div>
+<div id="list"></div>
+</div>
+
+<dialog id="dlg"><h3 id="dlgTitle" style="margin:0"></h3>
+<label>কিসের মাধ্যমে / কোথায় দিলে?</label>
+<select id="method"><option>নগদ (ক্যাশ)</option><option>bKash</option><option>Nagad</option><option>Rocket</option><option>ব্যাংক</option><option>অন্যান্য</option></select>
 <label>নোট (ঐচ্ছিক)</label><input id="note" placeholder="যেমন: মাটির ব্যাংক / অমুকের কাছে">
-<div class="row" style="margin-top:16px"><button class="btn" onclick="confirmPay()">✅ জমা নিশ্চিত</button><button class="btn btn2" onclick="dlg.close()">বাতিল</button><button class="btn btn2" id="undo" onclick="undoPay()">↩ জমা বাতিল করো</button></div></dialog>
+<div class="row"><button class="btn" onclick="confirmPay()">✅ জমা নিশ্চিত</button>
+<button class="btn btn2" onclick="dlg.close()">বাতিল</button>
+<button class="btn btn2" id="undo" onclick="undoPay()">↩ জমা বাতিল</button></div></dialog>
+
 <script>
 const START=new Date(2026,11,30),TOTAL=66795,bn=n=>Number(n).toLocaleString('bn-BD');
-let S=JSON.parse(localStorage.getItem('sav365')||'null')||{names:['আমি','দ্বিতীয় জন'],people:[{},{}]},cur=0,sel=null;
+let S=JSON.parse(localStorage.getItem('sav365')||'null')||{names:['হাসান','দ্বিতীয় জন'],people:[{},{}]};
+if(S.entries){S={names:[S.name||'হাসান','দ্বিতীয় জন'],people:[S.entries,{}]}}
+let cur=0,sel=null,newPinMode=false;
 const save=()=>localStorage.setItem('sav365',JSON.stringify(S));
 const dayDate=n=>{let d=new Date(START);d.setDate(d.getDate()+n-1);return d};
 const todayN=()=>{let t=new Date();t.setHours(0,0,0,0);return Math.floor((t-START)/864e5)+1};
-function render(){t0.textContent=S.names[0];t1.textContent=S.names[1];t0.classList.toggle('on',cur==0);t1.classList.toggle('on',cur==1);name.value=S.names[cur];
+async function hashPin(p){let b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('sav365:'+p));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+function showLock(){lock.classList.remove('hidden');app.classList.add('hidden');pin.value='';lockErr.textContent='';
+let has=localStorage.getItem('sav365pin');
+lockMsg.textContent=newPinMode?'নতুন PIN দাও (কমপক্ষে ৪ সংখ্যা)':has?'PIN দিয়ে খোলো':'প্রথমবার — নিজের একটা PIN বসাও (কমপক্ষে ৪ সংখ্যা)';
+lockBtn.textContent=newPinMode?'নতুন PIN সেভ করো':has?'খোলো':'PIN বসিয়ে শুরু করো';setTimeout(()=>pin.focus(),100)}
+async function unlock(){let p=pin.value.trim();
+if(p.length<4){lockErr.textContent='কমপক্ষে ৪ সংখ্যার PIN দাও';return}
+let h=await hashPin(p),stored=localStorage.getItem('sav365pin');
+if(newPinMode||!stored){localStorage.setItem('sav365pin',h);newPinMode=false;openApp();return}
+if(h===stored)openApp();else lockErr.textContent='ভুল PIN, আবার চেষ্টা করো'}
+function openApp(){lock.classList.add('hidden');app.classList.remove('hidden');render()}
+function lockNow(){showLock()}
+function changePin(){newPinMode=true;showLock()}
+pin.addEventListener('keydown',e=>{if(e.key==='Enter')unlock()});
+function setCur(i){cur=i;render()}
+function render(){t0.textContent=S.names[0];t1.textContent=S.names[1];
+t0.classList.toggle('on',cur==0);t1.classList.toggle('on',cur==1);name.value=S.names[cur];
 let p=S.people[cur],paid=Object.keys(p).length,saved=Object.keys(p).reduce((a,k)=>a+ +k,0),tn=todayN();
-savedEl=document.getElementById('saved');savedEl.textContent='৳'+bn(saved);
-todayAmt.textContent=tn>=1&&tn<=365?'৳'+bn(tn):'শুরু হয়নি';left.textContent=bn(365-paid)+' দিন';pct.textContent=bn(Math.round(saved/TOTAL*100))+'%';bar.style.width=(saved/TOTAL*100)+'%';
+document.getElementById('saved').innerHTML='৳'+bn(saved)+' <small>/ ৳৬৬,৭৯৫</small>';
+pct.textContent=bn(Math.round(saved/TOTAL*100))+'% সম্পন্ন';
+bar.style.width=(saved/TOTAL*100)+'%';
+todayAmt.textContent=tn>=1&&tn<=365?'⭐ আজ দিন '+bn(tn)+' • ৳'+bn(tn):tn<1?'শুরু ৩০ ডিসেম্বর ২০২৬':'শেষ হয়ে গেছে 🎉';
+left.textContent=bn(365-paid)+' দিন বাকি';
 let html='',lastMonth='';
 for(let n=1;n<=365;n++){let d=dayDate(n),m=d.toLocaleDateString('bn-BD',{month:'long',year:'numeric'}),e=p[n];
 if(filter.value=='paid'&&!e)continue;if(filter.value=='due'&&e)continue;
 if(m!=lastMonth){html+=`<div class="month">${m}</div>`;lastMonth=m}
-html+=`<div class="day ${e?'paid':''} ${n==tn?'today':''}"><div><b>দিন ${bn(n)}</b> ${n==tn?'⭐ আজ':''}<div class="muted">${d.toLocaleDateString('bn-BD',{day:'numeric',month:'long',year:'numeric',weekday:'long'})}</div>${e?`<div class="muted">✅ ${e.method}${e.note?' • '+e.note:''} • ${e.at}</div>`:''}</div><div style="text-align:right"><div class="amt">৳${bn(n)}</div><button class="btn ${e?'btn2':''}" onclick="openDay(${n})">${e?'বদলাও':'জমা দাও'}</button></div></div>`}
-list.innerHTML=html||'<p>কিছু নেই</p>'}
-t0.onclick=()=>{cur=0;render()};t1.onclick=()=>{cur=1;render()};
+html+=`<div class="day ${e?'paid':''} ${n==tn?'today':''}"><div class="num">${bn(n)}</div>
+<div class="info"><b>${d.toLocaleDateString('bn-BD',{day:'numeric',month:'long',weekday:'long'})}</b>${n==tn?' ⭐':''}
+${e?`<div class="muted">✅ ${e.method}${e.note?' • '+e.note:''} • ${e.at}</div>`:'<div class="muted">জমা বাকি</div>'}</div>
+<div class="amt">৳${bn(n)}</div>
+<button class="btn pay ${e?'btn2':''}" onclick="openDay(${n})">${e?'বদলাও':'জমা'}</button></div>`}
+list.innerHTML=html||'<p style="text-align:center;color:#64748b">কিছু নেই</p>'}
 function saveName(){S.names[cur]=name.value.trim()||S.names[cur];save();render()}
-function openDay(n){sel=n;let e=S.people[cur][n];dlgTitle.textContent=`দিন ${bn(n)} — ৳${bn(n)} (${S.names[cur]})`;method.value=e?e.method:'নগদ (ক্যাশ)';note.value=e?e.note:'';undo.style.display=e?'':'none';dlg.showModal()}
+function openDay(n){sel=n;let e=S.people[cur][n];
+dlgTitle.textContent=`${S.names[cur]} — দিন ${bn(n)} • ৳${bn(n)}`;
+method.value=e?e.method:'নগদ (ক্যাশ)';note.value=e?e.note:'';undo.style.display=e?'':'none';dlg.showModal()}
 function confirmPay(){S.people[cur][sel]={method:method.value,note:note.value.trim(),at:new Date().toLocaleDateString('bn-BD')};save();dlg.close();render()}
 function undoPay(){delete S.people[cur][sel];save();dlg.close();render()}
 function exportData(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='365-savings-backup.json';a.click()}
 function importData(e){e.target.files[0].text().then(t=>{S=JSON.parse(t);save();render();alert('ব্যাকআপ ফেরত এসেছে ✅')})}
-render();
+showLock();
 </script></body></html>
