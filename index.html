@@ -1,0 +1,40 @@
+<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>৩৬৫ দিনের সঞ্চয়</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>*{box-sizing:border-box}body{margin:0;font-family:'Hind Siliguri',sans-serif;background:#f3f7f4;color:#123}header{background:linear-gradient(135deg,#065f46,#059669);color:#fff;padding:22px 16px;text-align:center}h1{margin:0;font-size:30px}.sub{opacity:.9}.wrap{max-width:900px;margin:auto;padding:14px}.tabs{display:flex;gap:8px;margin:12px 0}.tab{flex:1;padding:12px;border:2px solid #059669;border-radius:12px;background:#fff;font:inherit;font-weight:700;cursor:pointer}.tab.on{background:#059669;color:#fff}.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}@media(min-width:700px){.stats{grid-template-columns:repeat(4,1fr)}}.card{background:#fff;border-radius:14px;padding:14px;box-shadow:0 2px 8px #0001;text-align:center}.card b{font-size:24px;color:#065f46;display:block}.bar{height:14px;background:#d1fae5;border-radius:99px;overflow:hidden;margin:14px 0}.bar i{display:block;height:100%;background:#059669;width:0;transition:.3s}.row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}button,input,select{font:inherit} .btn{padding:10px 14px;border:0;border-radius:10px;background:#065f46;color:#fff;cursor:pointer}.btn2{background:#e5e7eb;color:#111}input,select{padding:10px;border:1px solid #ccc;border-radius:10px}.day{background:#fff;border-radius:12px;padding:12px;margin:8px 0;display:flex;justify-content:space-between;gap:10px;align-items:center;box-shadow:0 1px 4px #0001}.day.paid{border-left:6px solid #059669;background:#ecfdf5}.day.today{outline:2px solid #f59e0b}.amt{font-weight:700;font-size:20px}.muted{color:#666;font-size:14px}.month{margin:20px 0 6px;font-size:20px;font-weight:700;color:#065f46}dialog{border:0;border-radius:16px;padding:20px;width:min(92vw,420px)}dialog label{display:block;margin:12px 0 4px;font-weight:600}dialog input,dialog select{width:100%}</style></head>
+<body><header><h1>💰 ৩৬৫ দিনের সঞ্চয়</h1><div class="sub">৩০ ডিসেম্বর ২০২৬ থেকে শুরু • দিন ১ = ১ টাকা … দিন ৩৬৫ = ৩৬৫ টাকা • মোট ৬৬,৭৯৫ টাকা</div></header>
+<div class="wrap">
+<div class="tabs"><button class="tab" id="t0"></button><button class="tab" id="t1"></button></div>
+<div class="row"><input id="name" placeholder="নাম বদলাও" style="flex:1"><button class="btn" onclick="saveName()">নাম সেভ</button></div>
+<div class="stats"><div class="card">মোট জমা<b id="saved">০</b></div><div class="card">আজকের টাকা<b id="todayAmt">-</b></div><div class="card">বাকি দিন<b id="left">-</b></div><div class="card">অগ্রগতি<b id="pct">০%</b></div></div>
+<div class="bar"><i id="bar"></i></div>
+<div class="row"><button class="btn" onclick="exportData()">⬇ ব্যাকআপ ডাউনলোড</button><label class="btn btn2">⬆ ব্যাকআপ ফেরত<input type="file" accept=".json" hidden onchange="importData(event)"></label><select id="filter" onchange="render()"><option value="all">সব দিন</option><option value="due">বাকি</option><option value="paid">জমা হয়েছে</option></select></div>
+<div id="list"></div></div>
+<dialog id="dlg"><h3 id="dlgTitle"></h3>
+<label>কিসের মাধ্যমে / কোথায় দিলে?</label><select id="method"><option>নগদ (ক্যাশ)</option><option>bKash</option><option>Nagad</option><option>Rocket</option><option>ব্যাংক</option><option>অন্যান্য</option></select>
+<label>নোট (ঐচ্ছিক)</label><input id="note" placeholder="যেমন: মাটির ব্যাংক / অমুকের কাছে">
+<div class="row" style="margin-top:16px"><button class="btn" onclick="confirmPay()">✅ জমা নিশ্চিত</button><button class="btn btn2" onclick="dlg.close()">বাতিল</button><button class="btn btn2" id="undo" onclick="undoPay()">↩ জমা বাতিল করো</button></div></dialog>
+<script>
+const START=new Date(2026,11,30),TOTAL=66795,bn=n=>Number(n).toLocaleString('bn-BD');
+let S=JSON.parse(localStorage.getItem('sav365')||'null')||{names:['আমি','দ্বিতীয় জন'],people:[{},{}]},cur=0,sel=null;
+const save=()=>localStorage.setItem('sav365',JSON.stringify(S));
+const dayDate=n=>{let d=new Date(START);d.setDate(d.getDate()+n-1);return d};
+const todayN=()=>{let t=new Date();t.setHours(0,0,0,0);return Math.floor((t-START)/864e5)+1};
+function render(){t0.textContent=S.names[0];t1.textContent=S.names[1];t0.classList.toggle('on',cur==0);t1.classList.toggle('on',cur==1);name.value=S.names[cur];
+let p=S.people[cur],paid=Object.keys(p).length,saved=Object.keys(p).reduce((a,k)=>a+ +k,0),tn=todayN();
+savedEl=document.getElementById('saved');savedEl.textContent='৳'+bn(saved);
+todayAmt.textContent=tn>=1&&tn<=365?'৳'+bn(tn):'শুরু হয়নি';left.textContent=bn(365-paid)+' দিন';pct.textContent=bn(Math.round(saved/TOTAL*100))+'%';bar.style.width=(saved/TOTAL*100)+'%';
+let html='',lastMonth='';
+for(let n=1;n<=365;n++){let d=dayDate(n),m=d.toLocaleDateString('bn-BD',{month:'long',year:'numeric'}),e=p[n];
+if(filter.value=='paid'&&!e)continue;if(filter.value=='due'&&e)continue;
+if(m!=lastMonth){html+=`<div class="month">${m}</div>`;lastMonth=m}
+html+=`<div class="day ${e?'paid':''} ${n==tn?'today':''}"><div><b>দিন ${bn(n)}</b> ${n==tn?'⭐ আজ':''}<div class="muted">${d.toLocaleDateString('bn-BD',{day:'numeric',month:'long',year:'numeric',weekday:'long'})}</div>${e?`<div class="muted">✅ ${e.method}${e.note?' • '+e.note:''} • ${e.at}</div>`:''}</div><div style="text-align:right"><div class="amt">৳${bn(n)}</div><button class="btn ${e?'btn2':''}" onclick="openDay(${n})">${e?'বদলাও':'জমা দাও'}</button></div></div>`}
+list.innerHTML=html||'<p>কিছু নেই</p>'}
+t0.onclick=()=>{cur=0;render()};t1.onclick=()=>{cur=1;render()};
+function saveName(){S.names[cur]=name.value.trim()||S.names[cur];save();render()}
+function openDay(n){sel=n;let e=S.people[cur][n];dlgTitle.textContent=`দিন ${bn(n)} — ৳${bn(n)} (${S.names[cur]})`;method.value=e?e.method:'নগদ (ক্যাশ)';note.value=e?e.note:'';undo.style.display=e?'':'none';dlg.showModal()}
+function confirmPay(){S.people[cur][sel]={method:method.value,note:note.value.trim(),at:new Date().toLocaleDateString('bn-BD')};save();dlg.close();render()}
+function undoPay(){delete S.people[cur][sel];save();dlg.close();render()}
+function exportData(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='365-savings-backup.json';a.click()}
+function importData(e){e.target.files[0].text().then(t=>{S=JSON.parse(t);save();render();alert('ব্যাকআপ ফেরত এসেছে ✅')})}
+render();
+</script></body></html>
