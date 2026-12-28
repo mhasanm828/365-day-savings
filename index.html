@@ -127,7 +127,7 @@ ${e?`<div class="muted">✅ ${e.method}${e.note?' • '+e.note:''} • ${e.at}</
 <div class="amt">৳${bn(n)}</div>
 <button class="btn pay ${e?'btn2':''}" onclick="openDay(${n})">${e?'বদলাও':'জমা'}</button></div>`}
 list.innerHTML=html||'<p style="text-align:center;color:#64748b">কিছু নেই</p>'}
-function saveName(){S.names[cur]=name.value.trim()||S.names[cur];save();render()}
+
 function openDay(n){sel=n;selBulk=null;let e=S.people[cur][n];
 dlgTitle.textContent=`${S.names[cur]} — দিন ${bn(n)} • ৳${bn(n)}`;
 method.value=e?e.method:'নগদ (ক্যাশ)';note.value=e?e.note:'';undo.style.display=e?'':'none';dlg.showModal()}
