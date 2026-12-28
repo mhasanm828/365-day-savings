@@ -1,5 +1,5 @@
 <!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>৩৬৫ দিনের সঞ্চয় | 365 Day Savings Challenge — প্রতিদিন ১ টাকা থেকে শুরু</title>
-<meta name="description" content="৩৬৫ দিনের সঞ্চয় চ্যালেঞ্জ: দিন ১ = ১ টাকা, দিন ৩৬৫ = ৩৬৫ টাকা — এক বছরে মোট ৳৬৬,৭৯৫। মোঃ হাসান মাহমুদ ও সাদিয়া আক্তার ইমার daily savings tracker, সাপ্তাহিক হিসাব ও Google Drive auto backup সহ। 365 day money saving challenge app Bangladesh.">
+<meta name="description" content="৩৬৫ দিনের সঞ্চয় চ্যালেঞ্জ: দিন ১ = ১ টাকা, দিন ৩৬৫ = ৩৬৫ টাকা — এক বছরে মোট ৳৬৬,৭৯৫। সবার জন্য daily savings tracker, সাপ্তাহিক হিসাব ও Google Drive auto backup সহ। 365 day money saving challenge app Bangladesh.">
 <meta name="keywords" content="৩৬৫ দিনের সঞ্চয়, সঞ্চয় চ্যালেঞ্জ, প্রতিদিন সঞ্চয়, টাকা জমানো, savings challenge, 365 day savings, money saving app, daily savings tracker, Bangladesh, Hasan Mahmud, nubd.site">
 <meta name="author" content="Md Hasan Mahmud">
 <link rel="canonical" href="https://mhasanm828.github.io/365-day-savings/">
@@ -65,10 +65,10 @@ dialog label{display:block;margin:14px 0 5px;font-weight:600}dialog input,dialog
 <div class="wrap hidden" id="app">
 <div class="hero">
 <h1>💰 ৩৬৫ দিনের সঞ্চয়</h1>
-<p>৩০ ডিসেম্বর ২০২৬ থেকে শুরু • দিন ১ = ১ টাকা … দিন ৩৬৫ = ৩৬৫ টাকা</p>
+<p id="heroSub"></p>
 <div class="total" id="saved">৳০</div>
 <div class="bar"><i id="bar"></i></div>
-<div class="meta"><span id="pct">০%</span><span>লক্ষ্য ৳৬৬,৭৯৫</span></div>
+<div class="meta"><span id="pct">০%</span><span id="goal"></span></div>
 <div class="meta" style="margin-top:8px"><span id="todayAmt"></span><span id="left"></span></div>
 </div>
 
@@ -83,9 +83,25 @@ dialog label{display:block;margin:14px 0 5px;font-weight:600}dialog input,dialog
 <button class="btn btn2" onclick="shareBackup()">☁️ Google Drive-এ backup</button>
 <label class="btn btn2">⬆ ব্যাকআপ ফেরত<input type="file" accept=".json" hidden onchange="importData(event)"></label>
 <button class="btn btn2" onclick="changePin()">🔑 PIN বদলাও</button>
-<button class="btn btn2" onclick="lockNow()">🔒 লক করো</button></div>
+<button class="btn btn2" onclick="lockNow()">🔒 লক করো</button>
+<button class="btn btn2" onclick="openSetup(true)">⚙️ Settings</button></div>
 <div id="list"></div>
+<p style="text-align:center;color:#64748b;font-size:13px;margin-top:28px">তৈরি করেছেন <b>Md Hasan Mahmud</b> • ৩৬৫ দিনের সঞ্চয়</p>
 </div>
+
+<dialog id="setupDlg"><h3 style="margin:0" id="setupTitle">👋 প্রথমে setup করো</h3>
+<p style="color:#64748b;font-size:14px">কয়জন সঞ্চয় করবে, নাম, শুরুর তারিখ আর প্রতিদিনের টাকার ধরন বেছে নাও। পরে Settings থেকে বদলানো যাবে।</p>
+<label>কয়জন?</label><select id="suCount" onchange="suToggle()"><option value="1">১ জন</option><option value="2">২ জন</option></select>
+<label>প্রথম জনের নাম</label><input id="suName0" placeholder="তোমার নাম">
+<div id="suName1Wrap"><label>দ্বিতীয় জনের নাম</label><input id="suName1" placeholder="দ্বিতীয় জনের নাম"></div>
+<label>শুরুর তারিখ</label><input id="suStart" type="date">
+<label>প্রতিদিনের টাকার ধরন</label><select id="suPattern" onchange="suToggle()"><option value="increasing">বাড়তে থাকবে (দিন ১ = ১৳, দিন ২ = ২৳ …)</option><option value="fixed">প্রতিদিন একই টাকা</option></select>
+<div id="suInc"><label>প্রথম দিন কত টাকা?</label><input id="suAmt" type="number" min="1" value="1">
+<label>প্রতিদিন কত বাড়বে?</label><input id="suStep" type="number" min="0" value="1"></div>
+<div id="suFix" class="hidden"><label>প্রতিদিন কত টাকা?</label><input id="suFixed" type="number" min="1" value="50"></div>
+<p id="suTotal" style="font-weight:700;color:#065f46"></p>
+<div class="row"><button class="btn" onclick="saveSetup()">✅ Save করে শুরু করো</button>
+<button class="btn btn2 hidden" id="suCancel" onclick="setupDlg.close()">বাতিল</button></div></dialog>
 
 <dialog id="dlg"><h3 id="dlgTitle" style="margin:0"></h3>
 <label>কিসের মাধ্যমে / কোথায় দিলে?</label>
@@ -105,13 +121,23 @@ dialog label{display:block;margin:14px 0 5px;font-weight:600}dialog input,dialog
 <script src="config.js"></script>
 <script src="https://accounts.google.com/gsi/client" async defer onload="gisReady()"></script>
 <script>
-const START=new Date(2026,11,30),TOTAL=66795,bn=n=>Number(n).toLocaleString('bn-BD');
-let S=JSON.parse(localStorage.getItem('sav365')||'null')||{names:['মোঃ হাসান মাহমুদ','সাদিয়া আক্তার ইমা'],people:[{},{}]};
-if(S.entries){S={names:[S.name||'মোঃ হাসান মাহমুদ','সাদিয়া আক্তার ইমা'],people:[S.entries,{}]}}
-S.names=['মোঃ হাসান মাহমুদ','সাদিয়া আক্তার ইমা'];let cur=0,sel=null,weekSel=null,newPinMode=false;
+const bn=n=>Number(n).toLocaleString('bn-BD');
+function migrate(x){if(!x)return null;
+if(x.entries)x={names:[x.name||'মোঃ হাসান মাহমুদ','সাদিয়া আক্তার ইমা'],people:[x.entries,{}]};
+if(!x.people)return null;
+if(!x.setup){ // পুরনো (Hasan-এর) data — কিছু হারাবে না
+x.setup=true;x.start=x.start||'2026-12-30';x.pattern=x.pattern||{type:'increasing',amt:1,step:1};
+x.names=(x.names&&x.names[0])?x.names:['মোঃ হাসান মাহমুদ','সাদিয়া আক্তার ইমা'];}
+while(x.people.length<x.names.length)x.people.push({});
+return x}
+let S=migrate(JSON.parse(localStorage.getItem('sav365')||'null'))||{setup:false,names:[''],people:[{}],start:new Date().toISOString().slice(0,10),pattern:{type:'increasing',amt:1,step:1}};
+let cur=0,sel=null,weekSel=null,newPinMode=false;
+const startDate=()=>{let[a,b,c]=S.start.split('-').map(Number);return new Date(a,b-1,c)};
+const amt=n=>S.pattern.type=='fixed'?+S.pattern.amt:+S.pattern.amt+(n-1)*(+S.pattern.step||0);
+const TOTAL=()=>{let t=0;for(let n=1;n<=365;n++)t+=amt(n);return t};
 const save=()=>{S.updatedAt=new Date().toISOString();localStorage.setItem('sav365',JSON.stringify(S));scheduleDriveSync()};
-const dayDate=n=>{let d=new Date(START);d.setDate(d.getDate()+n-1);return d};
-const todayN=()=>{let t=new Date();t.setHours(0,0,0,0);return Math.floor((t-START)/864e5)+1};
+const dayDate=n=>{let d=startDate();d.setDate(d.getDate()+n-1);return d};
+const todayN=()=>{let t=new Date();t.setHours(0,0,0,0);return Math.floor((t-startDate())/864e5)+1};
 async function hashPin(p){let b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('sav365:'+p));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 function showLock(){lock.classList.remove('hidden');app.classList.add('hidden');pin.value='';lockErr.textContent='';
 let has=localStorage.getItem('sav365pin');
@@ -122,23 +148,34 @@ if(p.length<4){lockErr.textContent='কমপক্ষে ৪ সংখ্যা
 let h=await hashPin(p),stored=localStorage.getItem('sav365pin');
 if(newPinMode||!stored){localStorage.setItem('sav365pin',h);newPinMode=false;openApp();return}
 if(h===stored)openApp();else lockErr.textContent='ভুল PIN, আবার চেষ্টা করো'}
-function openApp(){lock.classList.add('hidden');app.classList.remove('hidden');render();checkWeekly();driveAuto()}
+function openApp(){lock.classList.add('hidden');app.classList.remove('hidden');if(!S.setup){openSetup(false)}render();checkWeekly();driveAuto()}
+function suToggle(){suName1Wrap.classList.toggle('hidden',suCount.value=='1');suInc.classList.toggle('hidden',suPattern.value!='increasing');suFix.classList.toggle('hidden',suPattern.value!='fixed');suCalc()}
+function suCalc(){let a=suPattern.value=='fixed'?+suFixed.value||0:+suAmt.value||0,st=suPattern.value=='fixed'?0:+suStep.value||0,t=0;for(let n=1;n<=365;n++)t+=a+(n-1)*st;suTotal.textContent='৩৬৫ দিনে মোট লক্ষ্য: ৳'+bn(t)}
+['suAmt','suStep','suFixed'].forEach(id=>document.addEventListener('input',e=>{if(e.target.id==id)suCalc()}));
+function openSetup(edit){setupTitle.textContent=edit?'⚙️ Settings':'👋 প্রথমে setup করো';suCancel.classList.toggle('hidden',!edit);
+suCount.value=S.names.length;suName0.value=S.names[0]||'';suName1.value=S.names[1]||'';suStart.value=S.start;
+suPattern.value=S.pattern.type;suAmt.value=S.pattern.amt;suStep.value=S.pattern.step||1;suFixed.value=S.pattern.type=='fixed'?S.pattern.amt:50;suToggle();setupDlg.showModal()}
+function saveSetup(){let names=[suName0.value.trim()||'আমি'];if(suCount.value=='2')names.push(suName1.value.trim()||'দ্বিতীয় জন');
+while(S.people.length<names.length)S.people.push({});S.names=names;S.start=suStart.value||S.start;
+S.pattern=suPattern.value=='fixed'?{type:'fixed',amt:+suFixed.value||50,step:0}:{type:'increasing',amt:+suAmt.value||1,step:+suStep.value||0};
+S.setup=true;if(cur>=names.length)cur=0;save();setupDlg.close();render()}
 function lockNow(){showLock()}
 function changePin(){newPinMode=true;showLock()}
 pin.addEventListener('keydown',e=>{if(e.key==='Enter')unlock()});
 function setCur(i){cur=i;render()}
-function render(){t0.textContent=S.names[0];t1.textContent=S.names[1];
+function render(){heroSub.textContent=dayDate(1).toLocaleDateString('bn-BD',{day:'numeric',month:'long',year:'numeric'})+' থেকে শুরু • দিন ১ = ৳'+bn(amt(1))+' … দিন ৩৬৫ = ৳'+bn(amt(365));goal.textContent='লক্ষ্য ৳'+bn(TOTAL());
+t0.textContent=S.names[0];t1.textContent=S.names[1]||'';t1.classList.toggle('hidden',S.names.length<2);
 t0.classList.toggle('on',cur==0);t1.classList.toggle('on',cur==1);
-let p=S.people[cur],paid=Object.keys(p).length,saved=Object.keys(p).reduce((a,k)=>a+ +k,0),tn=todayN();
-document.getElementById('saved').innerHTML='৳'+bn(saved)+' <small>/ ৳৬৬,৭৯৫</small>';
-pct.textContent=bn(Math.round(saved/TOTAL*100))+'% সম্পন্ন';
-bar.style.width=(saved/TOTAL*100)+'%';
-todayAmt.textContent=tn>=1&&tn<=365?'⭐ আজ দিন '+bn(tn)+' • ৳'+bn(tn):tn<1?'শুরু ৩০ ডিসেম্বর ২০২৬':'শেষ হয়ে গেছে 🎉';
+let p=S.people[cur],paid=Object.keys(p).length,saved=Object.keys(p).reduce((a,k)=>a+amt(+k),0),tn=todayN();
+document.getElementById('saved').innerHTML='৳'+bn(saved)+' <small>/ ৳'+bn(TOTAL())+'</small>';
+pct.textContent=bn(Math.round(saved/TOTAL()*100))+'% সম্পন্ন';
+bar.style.width=(saved/TOTAL()*100)+'%';
+todayAmt.textContent=tn>=1&&tn<=365?'⭐ আজ দিন '+bn(tn)+' • ৳'+bn(amt(tn)):tn<1?'শুরু '+dayDate(1).toLocaleDateString('bn-BD',{day:'numeric',month:'long',year:'numeric'}):'শেষ হয়ে গেছে 🎉';
 left.textContent=bn(365-paid)+' দিন বাকি';
 let missed=[];for(let n=1;n<Math.min(tn,366);n++)if(!p[n])missed.push(n);
-let missTotal=missed.reduce((a,n)=>a+n,0);
+let missTotal=missed.reduce((a,n)=>a+amt(n),0);
 missBox.className='missbox'+(missed.length?'':' ok');
-let both=S.people.map((pp,i)=>{let m=[];for(let n=1;n<Math.min(tn,366);n++)if(!pp[n])m.push(n);return S.names[i]+': '+(m.length?bn(m.length)+' দিন মিস (৳'+bn(m.reduce((a,n)=>a+n,0))+')':'মিস নেই ✅')}).join(' • ');
+let both=S.names.map((nm,i)=>{let pp=S.people[i],m=[];for(let n=1;n<Math.min(tn,366);n++)if(!pp[n])m.push(n);return S.names[i]+': '+(m.length?bn(m.length)+' দিন মিস (৳'+bn(m.reduce((a,n)=>a+amt(n),0))+')':'মিস নেই ✅')}).join(' • ');
 missBox.innerHTML=(missed.length?`⚠️ ${S.names[cur]} — মিস ${bn(missed.length)} দিন • ৳${bn(missTotal)} বাকি <button class="btn btn2" style="float:right;padding:4px 10px" onclick="filter.value='missed';render()">দেখো</button>`:'✅ কোনো দিন মিস নেই')+`<div style="font-weight:500;font-size:13px;margin-top:4px">${both}</div>`;
 let html='',lastMonth='';
 for(let n=1;n<=365;n++){let d=dayDate(n),m=d.toLocaleDateString('bn-BD',{month:'long',year:'numeric'}),e=p[n];
@@ -147,12 +184,12 @@ if(m!=lastMonth){html+=`<div class="month">${m}</div>`;lastMonth=m}
 html+=`<div class="day ${e?'paid':''} ${n==tn?'today':''} ${!e&&n<tn?'missed':''}"><div class="num">${bn(n)}</div>
 <div class="info"><b>${d.toLocaleDateString('bn-BD',{day:'numeric',month:'long',weekday:'long'})}</b>${n==tn?' ⭐':''}
 ${e?`<div class="muted">✅ ${e.method}${e.note?' • '+e.note:''} • ${e.at}</div>`:`<div class="muted">${n<tn?'⚠️ মিস — জমা বাকি':'জমা বাকি'}</div>`}</div>
-<div class="amt">৳${bn(n)}</div>
+<div class="amt">৳${bn(amt(n))}</div>
 <button class="btn pay ${e?'btn2':''}" onclick="openDay(${n})">${e?'বদলাও':'জমা'}</button></div>`}
 list.innerHTML=html||'<p style="text-align:center;color:#64748b">কিছু নেই</p>'}
 
 function openDay(n){sel=n;let e=S.people[cur][n];
-dlgTitle.textContent=`${S.names[cur]} — দিন ${bn(n)} • ৳${bn(n)}`;
+dlgTitle.textContent=`${S.names[cur]} — দিন ${bn(n)} • ৳${bn(amt(n))}`;
 method.value=e?e.method:'নগদ (ক্যাশ)';note.value=e?e.note:'';undo.style.display=e?'':'none';dlg.showModal()}
 function confirmPay(){S.people[cur][sel]={method:method.value,note:note.value.trim(),at:new Date().toLocaleDateString('bn-BD')};save();dlg.close();render()}
 function undoPay(){delete S.people[cur][sel];save();dlg.close();render()}
@@ -164,22 +201,22 @@ let a=(week-1)*7+1,b=week*7;
 let fmt=n=>dayDate(n).toLocaleDateString('bn-BD',{day:'numeric',month:'long'});
 let html=`<p style="margin:0 0 10px">গত সপ্তাহ (দিন ${bn(a)}–${bn(b)}, ${fmt(a)} – ${fmt(b)})-এর ৭ দিন কি জমা হয়েছে?</p>`;
 let btns='';
-S.people.forEach((pp,i)=>{let miss=[];for(let n=a;n<=b;n++)if(!pp[n])miss.push(n);
-html+=`<div class="missbox ${miss.length?'':'ok'}" style="margin:8px 0"><b>${S.names[i]}</b> — জমা ${bn(7-miss.length)}/৭ দিন${miss.length?` • বাকি দিন ${miss.map(bn).join(', ')} (মোট ৳${bn(miss.reduce((x,n)=>x+n,0))})`:' ✅ সব হয়েছে'}</div>`;
+S.names.forEach((nm,i)=>{let pp=S.people[i],miss=[];for(let n=a;n<=b;n++)if(!pp[n])miss.push(n);
+html+=`<div class="missbox ${miss.length?'':'ok'}" style="margin:8px 0"><b>${S.names[i]}</b> — জমা ${bn(7-miss.length)}/৭ দিন${miss.length?` • বাকি দিন ${miss.map(bn).join(', ')} (মোট ৳${bn(miss.reduce((x,n)=>x+amt(n),0))})`:' ✅ সব হয়েছে'}</div>`;
 if(miss.length)btns+=`<button class="btn" onclick="markWeek(${i})">${S.names[i]}-এর বাকি ${bn(miss.length)} দিন জমা করো</button>`});
 weekBody.innerHTML=html+'<p style="font-size:13px;color:#64748b;margin:10px 0 0">☁️ সপ্তাহ শেষে ব্যাকআপটা Google Drive-এ save করে রেখো।</p>';weekBtns.innerHTML=btns;weekDlg.showModal()}
 function markWeek(i){let a=(weekSel-1)*7+1,b=weekSel*7,at=new Date().toLocaleDateString('bn-BD');
 for(let n=a;n<=b;n++)if(!S.people[i][n])S.people[i][n]={method:weekMethod.value,note:'সাপ্তাহিক হিসাব',at};
 save();render();weekDlg.close();checkWeeklyRefresh()}
 function checkWeeklyRefresh(){let a=(weekSel-1)*7+1,b=weekSel*7;
-if(S.people.every(pp=>{for(let n=a;n<=b;n++)if(!pp[n])return false;return true}))ackWeek();else checkWeekly()}
+if(S.names.every((nm,i)=>{let pp=S.people[i];for(let n=a;n<=b;n++)if(!pp[n])return false;return true}))ackWeek();else checkWeekly()}
 function ackWeek(){localStorage.setItem('sav365weekAck',weekSel);weekDlg.close()}
 async function shareBackup(){let blob=new Blob([JSON.stringify(S)],{type:'application/json'});
 let file=new File([blob],'365-savings-backup.json',{type:'application/json'});
 if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'৩৬৫ দিনের সঞ্চয় backup',text:'Google Drive-এ save করে রাখো'});return}catch(e){if(e.name=='AbortError')return}}
 exportData();alert('ব্যাকআপ file download হয়েছে — এটা Google Drive-এ upload করে রেখো ☁️')}
 function exportData(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='365-savings-backup.json';a.click()}
-function importData(e){e.target.files[0].text().then(t=>{S=JSON.parse(t);save();render();alert('ব্যাকআপ ফেরত এসেছে ✅')})}
+function importData(e){e.target.files[0].text().then(t=>{S=migrate(JSON.parse(t))||S;cur=0;save();render();alert('ব্যাকআপ ফেরত এসেছে ✅')})}
 
 /* ===== Google Drive auto backup (appDataFolder) ===== */
 const DRIVE_FILE='365-savings.json';
@@ -224,7 +261,7 @@ async function driveLoginSync(){driveStatus('Drive থেকে হিসাব 
 try{let f=await driveFind();
 if(f){let r=await driveApi(`https://www.googleapis.com/drive/v3/files/${f.id}?alt=media`);
 if(r.ok){let remote=await r.json(),rs=remote.state||remote;
-if(rs&&rs.people){let changed=false;
+if(rs&&rs.people){rs=migrate(rs);if(!S.setup&&rs.setup){S=rs;localStorage.setItem('sav365',JSON.stringify(S));render();alert('☁️ Google Drive থেকে আগের হিসাব ফেরত এসেছে ✅')}let changed=false;
 rs.people.forEach((rp,i)=>{Object.keys(rp||{}).forEach(k=>{if(!S.people[i][k]){S.people[i][k]=rp[k];changed=true}})});
 if(changed){localStorage.setItem('sav365',JSON.stringify(S));render();
 alert('☁️ Google Drive থেকে আগের হিসাব ফেরত এসেছে ✅')}}}}
