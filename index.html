@@ -19,7 +19,6 @@ input,select{font:inherit;padding:10px 12px;border:1px solid #cbd5d1;border-radi
 .month{margin:22px 2px 8px;font-weight:700;color:#065f46;font-size:17px}
 .day{background:#fff;border-radius:14px;padding:12px 14px;margin:7px 0;display:flex;align-items:center;gap:12px;box-shadow:0 1px 4px #0001}
 .day.paid{background:#ecfdf5}.day.today{outline:2px solid #f59e0b}.day.missed{background:#fff7ed;outline:1px solid #fdba74}
-.bulk{width:100%;padding:14px;font-size:16px;background:linear-gradient(135deg,#065f46,#059669);box-shadow:0 6px 16px #065f4633}
 .missbox{background:#fff7ed;border:1px solid #fdba74;color:#9a3412;border-radius:14px;padding:12px 14px;margin:10px 0;font-weight:600}
 .missbox.ok{background:#ecfdf5;border-color:#6ee7b7;color:#065f46}
 .num{width:44px;height:44px;flex:none;border-radius:12px;background:#d1fae5;color:#065f46;display:grid;place-items:center;font-weight:700}
@@ -59,7 +58,6 @@ dialog label{display:block;margin:14px 0 5px;font-weight:600}dialog input,dialog
 
 <div class="tabs"><button class="tab" id="t0" onclick="setCur(0)"></button><button class="tab" id="t1" onclick="setCur(1)"></button></div>
 <div class="tools"><select id="filter" onchange="render()"><option value="all">সব দিন</option><option value="due">বাকি</option><option value="missed">⚠️ মিস হয়েছে</option><option value="paid">জমা হয়েছে</option></select></div>
-<button class="btn bulk" id="bulkBtn" onclick="openBulk()"></button>
 <div class="missbox" id="missBox"></div>
 <div class="tools"><button class="btn btn2" onclick="exportData()">⬇ ব্যাকআপ</button>
 <label class="btn btn2">⬆ ব্যাকআপ ফেরত<input type="file" accept=".json" hidden onchange="importData(event)"></label>
@@ -76,11 +74,18 @@ dialog label{display:block;margin:14px 0 5px;font-weight:600}dialog input,dialog
 <button class="btn btn2" onclick="dlg.close()">বাতিল</button>
 <button class="btn btn2" id="undo" onclick="undoPay()">↩ জমা বাতিল</button></div></dialog>
 
+<dialog id="weekDlg"><h3 style="margin:0">📅 সাপ্তাহিক হিসাব</h3><div id="weekBody" style="margin-top:10px"></div>
+<label>কিসের মাধ্যমে / কোথায় দিলে?</label>
+<select id="weekMethod"><option>নগদ (ক্যাশ)</option><option>bKash</option><option>Nagad</option><option>Rocket</option><option>ব্যাংক</option><option>অন্যান্য</option></select>
+<div class="row" id="weekBtns"></div>
+<div class="row"><button class="btn" onclick="ackWeek()">✅ ঠিক আছে, বুঝেছি</button>
+<button class="btn btn2" onclick="weekDlg.close()">পরে দেখবো</button></div></dialog>
+
 <script>
 const START=new Date(2026,11,30),TOTAL=66795,bn=n=>Number(n).toLocaleString('bn-BD');
 let S=JSON.parse(localStorage.getItem('sav365')||'null')||{names:['মোঃ হাসান মাহমুদ','সাদিয়া আক্তার ইমা'],people:[{},{}]};
 if(S.entries){S={names:[S.name||'মোঃ হাসান মাহমুদ','সাদিয়া আক্তার ইমা'],people:[S.entries,{}]}}
-S.names=['মোঃ হাসান মাহমুদ','সাদিয়া আক্তার ইমা'];let cur=0,sel=null,selBulk=null,newPinMode=false;
+S.names=['মোঃ হাসান মাহমুদ','সাদিয়া আক্তার ইমা'];let cur=0,sel=null,weekSel=null,newPinMode=false;
 const save=()=>localStorage.setItem('sav365',JSON.stringify(S));
 const dayDate=n=>{let d=new Date(START);d.setDate(d.getDate()+n-1);return d};
 const todayN=()=>{let t=new Date();t.setHours(0,0,0,0);return Math.floor((t-START)/864e5)+1};
@@ -94,7 +99,7 @@ if(p.length<4){lockErr.textContent='কমপক্ষে ৪ সংখ্যা
 let h=await hashPin(p),stored=localStorage.getItem('sav365pin');
 if(newPinMode||!stored){localStorage.setItem('sav365pin',h);newPinMode=false;openApp();return}
 if(h===stored)openApp();else lockErr.textContent='ভুল PIN, আবার চেষ্টা করো'}
-function openApp(){lock.classList.add('hidden');app.classList.remove('hidden');render()}
+function openApp(){lock.classList.add('hidden');app.classList.remove('hidden');render();checkWeekly()}
 function lockNow(){showLock()}
 function changePin(){newPinMode=true;showLock()}
 pin.addEventListener('keydown',e=>{if(e.key==='Enter')unlock()});
@@ -112,10 +117,6 @@ let missTotal=missed.reduce((a,n)=>a+n,0);
 missBox.className='missbox'+(missed.length?'':' ok');
 let both=S.people.map((pp,i)=>{let m=[];for(let n=1;n<Math.min(tn,366);n++)if(!pp[n])m.push(n);return S.names[i]+': '+(m.length?bn(m.length)+' দিন মিস (৳'+bn(m.reduce((a,n)=>a+n,0))+')':'মিস নেই ✅')}).join(' • ');
 missBox.innerHTML=(missed.length?`⚠️ ${S.names[cur]} — মিস ${bn(missed.length)} দিন • ৳${bn(missTotal)} বাকি <button class="btn btn2" style="float:right;padding:4px 10px" onclick="filter.value='missed';render()">দেখো</button>`:'✅ কোনো দিন মিস নেই')+`<div style="font-weight:500;font-size:13px;margin-top:4px">${both}</div>`;
-let next7=[];for(let n=1;n<=365&&next7.length<7;n++)if(!p[n])next7.push(n);
-let bulkTotal=next7.reduce((a,n)=>a+n,0);
-bulkBtn.textContent=next7.length?`📅 পরের ${bn(next7.length)} দিন একসাথে জমা — মোট ৳${bn(bulkTotal)} (দিন ${bn(next7[0])}–${bn(next7[next7.length-1])})`:'🎉 সব দিন জমা শেষ';
-bulkBtn.disabled=!next7.length;
 let html='',lastMonth='';
 for(let n=1;n<=365;n++){let d=dayDate(n),m=d.toLocaleDateString('bn-BD',{month:'long',year:'numeric'}),e=p[n];
 if(filter.value=='paid'&&!e)continue;if(filter.value=='due'&&e)continue;if(filter.value=='missed'&&(e||n>=tn))continue;
@@ -127,16 +128,29 @@ ${e?`<div class="muted">✅ ${e.method}${e.note?' • '+e.note:''} • ${e.at}</
 <button class="btn pay ${e?'btn2':''}" onclick="openDay(${n})">${e?'বদলাও':'জমা'}</button></div>`}
 list.innerHTML=html||'<p style="text-align:center;color:#64748b">কিছু নেই</p>'}
 
-function openDay(n){sel=n;selBulk=null;let e=S.people[cur][n];
+function openDay(n){sel=n;let e=S.people[cur][n];
 dlgTitle.textContent=`${S.names[cur]} — দিন ${bn(n)} • ৳${bn(n)}`;
 method.value=e?e.method:'নগদ (ক্যাশ)';note.value=e?e.note:'';undo.style.display=e?'':'none';dlg.showModal()}
-function openBulk(){let p=S.people[cur];selBulk=[];for(let n=1;n<=365&&selBulk.length<7;n++)if(!p[n])selBulk.push(n);
-if(!selBulk.length)return;let tot=selBulk.reduce((a,n)=>a+n,0);
-dlgTitle.textContent=`${S.names[cur]} — পরের ${bn(selBulk.length)} দিন (দিন ${bn(selBulk[0])}–${bn(selBulk[selBulk.length-1])}) • মোট ৳${bn(tot)}`;
-method.value='নগদ (ক্যাশ)';note.value='';undo.style.display='none';dlg.showModal()}
-function confirmPay(){if(selBulk){let at=new Date().toLocaleDateString('bn-BD');
-selBulk.forEach(n=>S.people[cur][n]={method:method.value,note:note.value.trim(),at});selBulk=null;save();dlg.close();render();return}S.people[cur][sel]={method:method.value,note:note.value.trim(),at:new Date().toLocaleDateString('bn-BD')};save();dlg.close();render()}
+function confirmPay(){S.people[cur][sel]={method:method.value,note:note.value.trim(),at:new Date().toLocaleDateString('bn-BD')};save();dlg.close();render()}
 function undoPay(){delete S.people[cur][sel];save();dlg.close();render()}
+function checkWeekly(){let tn=todayN();if(tn<=7)return;
+let week=Math.floor((Math.min(tn,366)-1)/7); // completed weeks count
+if(week<1)return;let ack=+localStorage.getItem('sav365weekAck')||0;
+if(ack>=week)return;weekSel=week;
+let a=(week-1)*7+1,b=week*7;
+let fmt=n=>dayDate(n).toLocaleDateString('bn-BD',{day:'numeric',month:'long'});
+let html=`<p style="margin:0 0 10px">গত সপ্তাহ (দিন ${bn(a)}–${bn(b)}, ${fmt(a)} – ${fmt(b)})-এর ৭ দিন কি জমা হয়েছে?</p>`;
+let btns='';
+S.people.forEach((pp,i)=>{let miss=[];for(let n=a;n<=b;n++)if(!pp[n])miss.push(n);
+html+=`<div class="missbox ${miss.length?'':'ok'}" style="margin:8px 0"><b>${S.names[i]}</b> — জমা ${bn(7-miss.length)}/৭ দিন${miss.length?` • বাকি দিন ${miss.map(bn).join(', ')} (মোট ৳${bn(miss.reduce((x,n)=>x+n,0))})`:' ✅ সব হয়েছে'}</div>`;
+if(miss.length)btns+=`<button class="btn" onclick="markWeek(${i})">${S.names[i]}-এর বাকি ${bn(miss.length)} দিন জমা করো</button>`});
+weekBody.innerHTML=html;weekBtns.innerHTML=btns;weekDlg.showModal()}
+function markWeek(i){let a=(weekSel-1)*7+1,b=weekSel*7,at=new Date().toLocaleDateString('bn-BD');
+for(let n=a;n<=b;n++)if(!S.people[i][n])S.people[i][n]={method:weekMethod.value,note:'সাপ্তাহিক হিসাব',at};
+save();render();weekDlg.close();checkWeeklyRefresh()}
+function checkWeeklyRefresh(){let a=(weekSel-1)*7+1,b=weekSel*7;
+if(S.people.every(pp=>{for(let n=a;n<=b;n++)if(!pp[n])return false;return true}))ackWeek();else checkWeekly()}
+function ackWeek(){localStorage.setItem('sav365weekAck',weekSel);weekDlg.close()}
 function exportData(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='365-savings-backup.json';a.click()}
 function importData(e){e.target.files[0].text().then(t=>{S=JSON.parse(t);save();render();alert('ব্যাকআপ ফেরত এসেছে ✅')})}
 showLock();
